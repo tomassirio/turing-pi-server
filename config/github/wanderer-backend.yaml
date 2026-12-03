@@ -1,0 +1,25 @@
+# wanderer-backend: CI secrets (repository and GitHub environments); `common` names values in common.yaml.
+# Edit: sops config/github/wanderer-backend.yaml, then scripts/sync-github-secrets.sh wanderer-backend. Empty values are skipped.
+repo: tomassirio/wanderer-backend
+repository:
+    data:
+        DOCKER_USERNAME: ""
+        DOCKER_PASSWORD: ""
+    common:
+        - KUBECONFIG_CONTENT
+        - TWINGATE_SERVICE_KEY
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBOOHBjeXNsZzBiTDBUTkVu
+            M0Q4dUNUUUlZSnRqMzg3LytXMzJ6L1dsMkJrCmRqNmdSLzF5a2ZlTmtKdU5BZmln
+            c2FZeDhpL05wNG1vdC8wWFN0NjVzRU0KLS0tIGtTNUJOcWNJN3p5OStDTitmR2dM
+            MGtzUU5ZV0UzWFRWSXpEeEl4V3pERVUKYOQCScNpltu//0mLScmc0gzmQqQxRt4L
+            Zi/nmy7+xFxxqjMUWJe2q87z9YiubfuibBfnbYGZhVfohSjfQJRGsg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1jsd2g7m3vkh629cged87fvvetsuzv8dalkv38ykpqmyqrkpqmymsr62hqr
+    encrypted_regex: ^(data|stringData|token|username|password|email|game_password|crt|key|secret_key|FTP_USER_PASS)$
+    lastmodified: "2026-12-03T09:49:51Z"
+    mac: ENC[AES256_GCM,data:Z6XS0+oPzC4IUpedLshcVzSBs9eF54OVTLnlpIcd3/wEg0KhxL2MpQf+6kTuJl7La1h15Lo0V2wbf2qOOepntbUzGikiSfXs0nEGUFa7IPAuUBEKxLDDgsz2Tz8v7a5RgQmC9WzbDVPG/8klbCedK+gG0A6nosdtx6NKiP2FeIE=,iv:rgOM/O3fU9sqQXNt3R8ie2hkynsU0Z09Q23VckIFju0=,tag:oE3i8zE3QR+mBPt2vmM/7A==,type:str]
+    version: 3.13.3

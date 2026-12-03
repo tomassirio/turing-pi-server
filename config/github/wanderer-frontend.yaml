@@ -1,0 +1,32 @@
+# wanderer-frontend: CI secrets (repository and GitHub environments); `common` names values in common.yaml.
+# Edit: sops config/github/wanderer-frontend.yaml, then scripts/sync-github-secrets.sh wanderer-frontend. Empty values are skipped.
+repo: tomassirio/wanderer-frontend
+repository:
+    data:
+        RELEASE_CI_TOKEN: ENC[AES256_GCM,data:W+vWNQ2qZFx9i12TYq3Zb/gzvoU9gnnJKUgiVF0Ng0H8pLabiyiWB3VQslqsu3TEgjujLpulJCL7gkZ9GAIisg==,iv:7DJE14m8lh6T0YxzFD8XEnrdAc/LdcFsbmuaSdTSiLg=,tag:IUc+PlcjhAZ9GoniWFcy5A==,type:str]
+        GOOGLE_MAPS_API_KEY: ENC[AES256_GCM,data:W1E4BcGBjGJsEn2OcWq31UBaP4+ZzUVlzXlcmqWAWq4KxUsvD2Ap,iv:VzqQxHVkvCVe4zmKWHNpZXUgtbggBn+uhnSXrWS4W4o=,tag:vqO8ulXmSZvKFBI1SeGOAg==,type:str]
+        CLOUDFLARE_API_TOKEN: ""
+        GEMINI_API_KEY: ""
+        PAT_TOKEN: ""
+        KEYSTORE_BASE64: ""
+        KEYSTORE_PASSWORD: ""
+        KEY_ALIAS: ""
+        KEY_PASSWORD: ""
+    common:
+        - KUBECONFIG_CONTENT
+        - TWINGATE_SERVICE_KEY
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBJK3AxM1FwRWxrajlTWkZU
+            VHlVWEN3NkFtMy9JMEZ6dDBrQjNCT1dKWDBrCnkyZW53Kzd2dXRNRFZlQk9EM0dN
+            ck5sbXlGQ1o1M1hnNUpjNXdLWkdPLzQKLS0tIDExMGF4Wlg1ZTBsNE8wbkRCczg4
+            S21UY0J6andtdlFXOXJWakUwTXhnYmsKDbuictpxYRbrkWEtSyScjR4iDjLhS+u3
+            EwPQad9Lpxri+1nkbtW2yyIjc5pJvvh4NQLVmRofoHiIVQglv64TuA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1jsd2g7m3vkh629cged87fvvetsuzv8dalkv38ykpqmyqrkpqmymsr62hqr
+    encrypted_regex: ^(data|stringData|token|username|password|email|game_password|crt|key|secret_key|FTP_USER_PASS)$
+    lastmodified: "2026-12-03T09:49:51Z"
+    mac: ENC[AES256_GCM,data:EFLt8GRlFTuGsmJ/X7X+a4J+mhZeN9ZdQzUF7xfcAbTNk71KTgF4aHqXhqJPbZlOoWokw0yFLp1P62zKQjpAIXKaVmHkCjHBjI52pRn1fkOwE6EsfiZ/mC8qkH670sKQQV2YJs4l6sOPxPYVRgz0lnh86DcgzFqthSPoYQpyaWo=,iv:PpbITxwoi5Ve0FNKafyjl1lyanptq9UJq8ks8vljqlw=,tag:fS/ponPeaJCHNryzV5+Xpw==,type:str]
+    version: 3.13.3

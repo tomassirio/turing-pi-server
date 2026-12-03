@@ -1,0 +1,25 @@
+# turing-pi-server: CI secrets (repository and GitHub environments); `common` names values in common.yaml.
+# Edit: sops config/github/turing-pi-server.yaml, then scripts/sync-github-secrets.sh turing-pi-server. Empty values are skipped.
+repo: tomassirio/turing-pi-server
+repository:
+    data:
+        SOPS_AGE_KEY: ENC[AES256_GCM,data:rHj2PgkskXtBhd7qEamekeABQO/a13zx/LspFqIqdC+QMxwyqyU/AS3pn/sO3Kmz0ihQMMUkXihuHjHywzIi26e9lr2oB04roA/eywksLIy49gaV34em5PM1mNgVOb53IpeMHl+eLN04btyM+3CdhkeZDYr42niIH4K7/GmOsH1BB4j7PwBm68NCNQgsg3A93j8c8cZ+WjLGtoWsj0H5pEQHKU4WFRMdn4UKTXI6hX7y4jdZLXRA+RwdJVtB,iv:QWsyqO6DdH9oAr7/8UHA3efBTJkLbrgteBxM4KoBUi4=,tag:Jzv8rm5OkJ/fV7nMzoXUrQ==,type:str]
+        GIST_SECRET: ""
+    common:
+        - KUBECONFIG_CONTENT
+        - TWINGATE_SERVICE_KEY
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA4VWI5aEk1Q3M2RFd3R3hC
+            Vi9rSjZLWHlWZlRFSmpiZU5QSndUOWovdmhFClh6cXVCckYxdG5JbzRjQS85ei83
+            Ni9WY0pPM1Y3NTBqajZKM3haL1VFeVUKLS0tIFp2cU50Q1VuOVUwVXV2c2xnT1BS
+            aEsxZ2l2VnNVVkVJL3RRQ1Z2MXpkeVEK89vuvVJU5Y4m8FGWNbxO/SaLVgSsg4JL
+            HyJtqy7scUH9QpcAVYduSNlWe06m5jlSujvoRrOnUTrz/kd4wJ37Zw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1jsd2g7m3vkh629cged87fvvetsuzv8dalkv38ykpqmyqrkpqmymsr62hqr
+    encrypted_regex: ^(data|stringData|token|username|password|email|game_password|crt|key|secret_key|FTP_USER_PASS)$
+    lastmodified: "2026-12-03T09:49:51Z"
+    mac: ENC[AES256_GCM,data:CZaog+ZAg0Bc53rCEjKJumnKQePNUQ2x1R0qjt7ujEDicBE2SUPc+nsqhuAPfSxk6AU0itlv9aVJKwlerBo9++2ypP7cKAv0cgKz+2hh0Kl4CC0zcRiPnDUS+x9DQYQKPoKjmVf9sXpEAxxLPaoTxD84caEOcQPM5PfxBgunlFU=,iv:+vuGhXRquWdZhpzP+jJqAM18N6Pu0xoX6sxmGwq6G4A=,tag:6hgLuM4Le3kdIHY+7SPWew==,type:str]
+    version: 3.13.3

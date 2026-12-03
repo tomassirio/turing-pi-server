@@ -183,6 +183,22 @@ helm upgrade -i <service-name> ./services/<service-name> -f config/global-values
 helm secrets upgrade -i <service-name> ./services/<service-name> -f config/global-values.yaml -f ./services/<service-name>/secrets.yaml
 ```
 
+## 🔐 Secrets
+
+Every secret lives here, encrypted with SOPS (age key in `.sops.yaml`; CI has it as `SOPS_AGE_KEY`).
+
+- **Cluster services**: `services/<name>/secrets.yaml`, and `config/secrets/secrets.yaml` for the `cluster-secrets` chart.
+- **Apps' runtime secrets** (PPPPv2, Wanderer): `apps.<namespace>.<secret>.stringData` in `config/secrets/secrets.yaml`.
+  `cluster-secrets` creates each as a Kubernetes Secret (`ppppv2-backend-env`, `wanderer-auth-env`, ...); the app's chart
+  reads it by name and its deploy passes no secret values. Change one: `sops config/secrets/secrets.yaml`, merge, then
+  restart the app's pods.
+- **CI secrets** (Twingate, kubeconfig, registry and signing keys, tokens): `config/github/<app>.yaml`, one file per app (repository and
+  GitHub environment secrets). GitHub cannot hand a secret back, so these files are the copy. After editing it
+  (`sops config/github/<app>.yaml`) run `scripts/sync-github-secrets.sh [app]` (`DRY_RUN=1` lists); empty values are
+  skipped.
+  Values several apps use (kubeconfig, Twingate key) live once in `config/github/common.yaml`; an app file lists the
+  ones it takes under `common`. Refreshing the kubeconfig: put the new one in common.yaml, run the script with no app.
+
 ## CI/CD Features
 
 - **Skip Deployment**: Start your commit message with `[skip-deploy]` to skip the deployment step in the pipeline.
