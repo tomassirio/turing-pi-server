@@ -196,6 +196,8 @@ Every secret lives here, encrypted with SOPS (age key in `.sops.yaml`; CI has it
   GitHub environment secrets). GitHub cannot hand a secret back, so these files are the copy. After editing it
   (`sops config/github/<app>.yaml`) run `scripts/sync-github-secrets.sh [app]` (`DRY_RUN=1` lists); empty values are
   skipped.
+  Values several apps use (kubeconfig, Twingate key) live once in `config/github/common.yaml`; an app file lists the
+  ones it takes under `common`. Refreshing the kubeconfig: put the new one in common.yaml, run the script with no app.
 
 ## CI/CD Features
 
