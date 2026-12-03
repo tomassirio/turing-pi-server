@@ -192,9 +192,9 @@ Every secret lives here, encrypted with SOPS (age key in `.sops.yaml`; CI has it
   `cluster-secrets` creates each as a Kubernetes Secret (`ppppv2-backend-env`, `wanderer-auth-env`, ...); the app's chart
   reads it by name and its deploy passes no secret values. Change one: `sops config/secrets/secrets.yaml`, merge, then
   restart the app's pods.
-- **CI secrets** (Twingate, kubeconfig, registry and signing keys, tokens): `config/github/secrets.yaml`, per repo and
-  GitHub environment. GitHub cannot hand a secret back, so this file is the copy. After editing it
-  (`sops config/github/secrets.yaml`) run `scripts/sync-github-secrets.sh [repo]` (`DRY_RUN=1` lists); empty values are
+- **CI secrets** (Twingate, kubeconfig, registry and signing keys, tokens): `config/github/<app>.yaml`, one file per app (repository and
+  GitHub environment secrets). GitHub cannot hand a secret back, so these files are the copy. After editing it
+  (`sops config/github/<app>.yaml`) run `scripts/sync-github-secrets.sh [app]` (`DRY_RUN=1` lists); empty values are
   skipped.
 
 ## CI/CD Features
