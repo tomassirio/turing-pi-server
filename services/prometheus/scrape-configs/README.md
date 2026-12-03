@@ -11,7 +11,7 @@ scrape-configs/
 ├── kubernetes/
 │   └── discovery.yml               # Kubernetes auto-discovery configs
 ├── ppppv2/
-│   └── production.yml              # PPPPv2 backend (game metrics + JVM/HTTP)
+│   └── production.yml              # PPPPv2 brain + console workers (game metrics + JVM/HTTP)
 └── wanderer/
     ├── production.yml              # Wanderer production services
     └── development.yml             # Wanderer development services

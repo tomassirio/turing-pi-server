@@ -16,3 +16,35 @@
         environment: 'production'
         namespace: 'ppppv2'
         component: 'backend'
+
+# PPPPv2 - Production console workers (one per Pi): each pod's own Game Boys and JVM. Its own project label, so
+# the dashboard's project="ppppv2" totals (the brain's, which already add up every worker) never count twice.
+- job_name: 'ppppv2-workers-prod'
+  metrics_path: '/actuator/prometheus'
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  kubernetes_sd_configs:
+    - role: pod
+      namespaces:
+        names: ['ppppv2']
+  relabel_configs:
+    - source_labels: [__meta_kubernetes_pod_label_app]
+      action: keep
+      regex: ppppv2-backend-worker
+    - source_labels: [__meta_kubernetes_pod_container_port_name]
+      action: keep
+      regex: http
+    - source_labels: [__meta_kubernetes_pod_name]
+      target_label: worker
+    - source_labels: [__meta_kubernetes_pod_node_name]
+      target_label: node
+    - target_label: project
+      replacement: 'ppppv2-workers'
+    - target_label: application
+      replacement: 'ppppv2-backend-worker'
+    - target_label: environment
+      replacement: 'production'
+    - target_label: namespace
+      replacement: 'ppppv2'
+    - target_label: component
+      replacement: 'worker'
