@@ -379,7 +379,7 @@
     {
       "type": "stat",
       "title": "Backend CPU",
-      "description": "Backend pod CPU, % of its limit.",
+      "description": "CPU the backend uses (the brain and every worker), as a share of their limits.",
       "datasource": {
         "type": "prometheus",
         "uid": "PBFA97CFB590B2093"
@@ -398,7 +398,7 @@
             "uid": "PBFA97CFB590B2093"
           },
           "editorMode": "code",
-          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"ppppv2\",container=\"ppppv2-backend\"}[5m])) / max(kube_pod_container_resource_limits{job=\"kube-state-metrics\",namespace=\"ppppv2\",container=\"ppppv2-backend\",resource=\"cpu\"}) * 100",
+          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"ppppv2\",container=~\"ppppv2-backend|worker\"}[5m])) / sum(kube_pod_container_resource_limits{job=\"kube-state-metrics\",namespace=\"ppppv2\",container=~\"ppppv2-backend|worker\",resource=\"cpu\"}) * 100",
           "legendFormat": "",
           "instant": false,
           "range": true,
@@ -5182,13 +5182,962 @@
     },
     {
       "type": "row",
+      "title": "Workers",
+      "id": 97,
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 79,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Workers Connected",
+      "description": "Console workers connected to the brain (one per Pi).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "id": 98,
+      "gridPos": {
+        "x": 0,
+        "y": 80,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "editorMode": "code",
+          "expr": "(max(pppp_workers{project=\"ppppv2\"})) or on() vector(0)",
+          "legendFormat": "",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0ca30c",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Capacity Used",
+      "description": "Running Game Boys over every worker's cap (pppp.consoles.max each). New consoles get 'All Game Boys are in use' at 100%.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "id": 99,
+      "gridPos": {
+        "x": 4,
+        "y": 80,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "editorMode": "code",
+          "expr": "sum(pppp_consoles{project=\"ppppv2-workers\",state=\"RUNNING\"}) / sum(pppp_consoles_max{project=\"ppppv2-workers\"}) * 100",
+          "legendFormat": "",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0ca30c",
+                "value": null
+              },
+              {
+                "color": "#fab219",
+                "value": 70
+              },
+              {
+                "color": "#d03b3b",
+                "value": 90
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Busiest Worker",
+      "description": "Running Game Boys on the fullest worker.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "id": 100,
+      "gridPos": {
+        "x": 8,
+        "y": 80,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "editorMode": "code",
+          "expr": "(max(pppp_consoles{project=\"ppppv2-workers\",state=\"RUNNING\"})) or on() vector(0)",
+          "legendFormat": "",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0ca30c",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Slowest Worker",
+      "description": "The slowest running Game Boy's speed on the worst worker (1 = a real Game Boy).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "id": 101,
+      "gridPos": {
+        "x": 12,
+        "y": 80,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "editorMode": "code",
+          "expr": "min(pppp_console_speed_min{project=\"ppppv2-workers\"})",
+          "legendFormat": "",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#d03b3b",
+                "value": null
+              },
+              {
+                "color": "#fab219",
+                "value": 0.9
+              },
+              {
+                "color": "#0ca30c",
+                "value": 0.98
+              }
+            ]
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Workers CPU",
+      "description": "CPU all worker pods use, in cores (cAdvisor).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "id": 102,
+      "gridPos": {
+        "x": 16,
+        "y": 80,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "editorMode": "code",
+          "expr": "(sum(rate(container_cpu_usage_seconds_total{namespace=\"ppppv2\",container=\"worker\"}[5m]))) or on() vector(0)",
+          "legendFormat": "",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0ca30c",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Workers Memory",
+      "description": "Memory all worker pods hold (working set).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "id": 103,
+      "gridPos": {
+        "x": 20,
+        "y": 80,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "editorMode": "code",
+          "expr": "(sum(container_memory_working_set_bytes{namespace=\"ppppv2\",container=\"worker\"})) or on() vector(0)",
+          "legendFormat": "",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0ca30c",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Game Boys per Worker",
+      "description": "Running Game Boys on each worker (by node); the dashed line is a worker's cap.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "id": 104,
+      "gridPos": {
+        "x": 0,
+        "y": 84,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "editorMode": "code",
+          "expr": "sum by (node) (pppp_consoles{project=\"ppppv2-workers\",state=\"RUNNING\"})",
+          "legendFormat": "{{node}}",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "editorMode": "code",
+          "expr": "max(pppp_consoles_max{project=\"ppppv2-workers\"})",
+          "legendFormat": "cap",
+          "instant": false,
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "gradientMode": "opacity",
+            "lineInterpolation": "smooth"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0ca30c",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "cap"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d03b3b"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "CPU per Worker",
+      "description": "CPU each worker pod uses, in cores; the dashed line is its limit.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "id": 105,
+      "gridPos": {
+        "x": 8,
+        "y": 84,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "editorMode": "code",
+          "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"ppppv2\",container=\"worker\"}[5m]))",
+          "legendFormat": "{{pod}}",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "editorMode": "code",
+          "expr": "max(kube_pod_container_resource_limits{job=\"kube-state-metrics\",namespace=\"ppppv2\",container=\"worker\",resource=\"cpu\"})",
+          "legendFormat": "limit",
+          "instant": false,
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "gradientMode": "opacity",
+            "lineInterpolation": "smooth"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0ca30c",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 2
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "limit"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d03b3b"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Speed per Worker",
+      "description": "Slowest running Game Boy on each worker (1 = a real Game Boy). Below 0.9 at 1x counts as lagging.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "id": 106,
+      "gridPos": {
+        "x": 16,
+        "y": 84,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "editorMode": "code",
+          "expr": "min by (node) (pppp_console_speed_min{project=\"ppppv2-workers\"})",
+          "legendFormat": "{{node}}",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "gradientMode": "opacity",
+            "lineInterpolation": "smooth"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0ca30c",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Lagging per Worker",
+      "description": "1x Game Boys below 90% speed, per worker.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "id": 107,
+      "gridPos": {
+        "x": 0,
+        "y": 92,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "editorMode": "code",
+          "expr": "sum by (node) (pppp_consoles_lagging{project=\"ppppv2-workers\"})",
+          "legendFormat": "{{node}}",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "gradientMode": "opacity",
+            "lineInterpolation": "smooth"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0ca30c",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Emulator CPU per Worker",
+      "description": "CPU the emulator threads use on each worker, in cores (the Game Boys themselves).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "id": 108,
+      "gridPos": {
+        "x": 8,
+        "y": 92,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "editorMode": "code",
+          "expr": "sum by (node) (pppp_emulator_cpu_cores{project=\"ppppv2-workers\"})",
+          "legendFormat": "{{node}}",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "gradientMode": "opacity",
+            "lineInterpolation": "smooth"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0ca30c",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Heap per Worker",
+      "description": "JVM heap each worker uses.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "id": 109,
+      "gridPos": {
+        "x": 16,
+        "y": 92,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "editorMode": "code",
+          "expr": "sum by (node) (jvm_memory_used_bytes{project=\"ppppv2-workers\",area=\"heap\"})",
+          "legendFormat": "{{node}}",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "gradientMode": "opacity",
+            "lineInterpolation": "smooth"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0ca30c",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "row",
       "title": "Players",
       "collapsed": false,
       "id": 55,
       "panels": [],
       "gridPos": {
         "x": 0,
-        "y": 79,
+        "y": 99,
         "w": 24,
         "h": 1
       }
@@ -5204,7 +6153,7 @@
       "id": 56,
       "gridPos": {
         "x": 0,
-        "y": 80,
+        "y": 100,
         "w": 4,
         "h": 4
       },
@@ -5267,7 +6216,7 @@
       "id": 57,
       "gridPos": {
         "x": 4,
-        "y": 80,
+        "y": 100,
         "w": 4,
         "h": 4
       },
@@ -5330,7 +6279,7 @@
       "id": 58,
       "gridPos": {
         "x": 8,
-        "y": 80,
+        "y": 100,
         "w": 4,
         "h": 4
       },
@@ -5393,7 +6342,7 @@
       "id": 59,
       "gridPos": {
         "x": 12,
-        "y": 80,
+        "y": 100,
         "w": 4,
         "h": 4
       },
@@ -5456,7 +6405,7 @@
       "id": 60,
       "gridPos": {
         "x": 16,
-        "y": 80,
+        "y": 100,
         "w": 4,
         "h": 4
       },
@@ -5519,7 +6468,7 @@
       "id": 61,
       "gridPos": {
         "x": 20,
-        "y": 80,
+        "y": 100,
         "w": 4,
         "h": 4
       },
@@ -5582,7 +6531,7 @@
       "id": 62,
       "gridPos": {
         "x": 0,
-        "y": 84,
+        "y": 104,
         "w": 12,
         "h": 8
       },
@@ -5725,7 +6674,7 @@
       "id": 63,
       "gridPos": {
         "x": 12,
-        "y": 84,
+        "y": 104,
         "w": 12,
         "h": 8
       },
@@ -5835,7 +6784,7 @@
       "panels": [],
       "gridPos": {
         "x": 0,
-        "y": 92,
+        "y": 112,
         "w": 24,
         "h": 1
       }
@@ -5851,7 +6800,7 @@
       "id": 65,
       "gridPos": {
         "x": 0,
-        "y": 93,
+        "y": 113,
         "w": 4,
         "h": 4
       },
@@ -5917,7 +6866,7 @@
       "id": 66,
       "gridPos": {
         "x": 4,
-        "y": 93,
+        "y": 113,
         "w": 4,
         "h": 4
       },
@@ -5983,7 +6932,7 @@
       "id": 67,
       "gridPos": {
         "x": 8,
-        "y": 93,
+        "y": 113,
         "w": 4,
         "h": 4
       },
@@ -6049,7 +6998,7 @@
       "id": 68,
       "gridPos": {
         "x": 12,
-        "y": 93,
+        "y": 113,
         "w": 4,
         "h": 4
       },
@@ -6115,7 +7064,7 @@
       "id": 69,
       "gridPos": {
         "x": 16,
-        "y": 93,
+        "y": 113,
         "w": 4,
         "h": 4
       },
@@ -6181,7 +7130,7 @@
       "id": 70,
       "gridPos": {
         "x": 20,
-        "y": 93,
+        "y": 113,
         "w": 4,
         "h": 4
       },
@@ -6247,7 +7196,7 @@
       "id": 71,
       "gridPos": {
         "x": 0,
-        "y": 97,
+        "y": 117,
         "w": 12,
         "h": 8
       },
@@ -6420,7 +7369,7 @@
       "id": 72,
       "gridPos": {
         "x": 12,
-        "y": 97,
+        "y": 117,
         "w": 12,
         "h": 8
       },
@@ -6559,7 +7508,7 @@
       "panels": [],
       "gridPos": {
         "x": 0,
-        "y": 105,
+        "y": 125,
         "w": 24,
         "h": 1
       }
@@ -6575,7 +7524,7 @@
       "id": 74,
       "gridPos": {
         "x": 0,
-        "y": 106,
+        "y": 126,
         "w": 4,
         "h": 4
       },
@@ -6641,7 +7590,7 @@
       "id": 75,
       "gridPos": {
         "x": 4,
-        "y": 106,
+        "y": 126,
         "w": 4,
         "h": 4
       },
@@ -6712,7 +7661,7 @@
       "id": 76,
       "gridPos": {
         "x": 8,
-        "y": 106,
+        "y": 126,
         "w": 4,
         "h": 4
       },
@@ -6776,7 +7725,7 @@
       "id": 77,
       "gridPos": {
         "x": 12,
-        "y": 106,
+        "y": 126,
         "w": 4,
         "h": 4
       },
@@ -6847,7 +7796,7 @@
       "id": 78,
       "gridPos": {
         "x": 16,
-        "y": 106,
+        "y": 126,
         "w": 4,
         "h": 4
       },
@@ -6910,7 +7859,7 @@
       "id": 79,
       "gridPos": {
         "x": 20,
-        "y": 106,
+        "y": 126,
         "w": 4,
         "h": 4
       },
@@ -6974,7 +7923,7 @@
       "id": 80,
       "gridPos": {
         "x": 0,
-        "y": 110,
+        "y": 130,
         "w": 12,
         "h": 8
       },
@@ -7149,7 +8098,7 @@
       "id": 81,
       "gridPos": {
         "x": 12,
-        "y": 110,
+        "y": 130,
         "w": 12,
         "h": 8
       },
@@ -7365,7 +8314,7 @@
       "id": 82,
       "gridPos": {
         "x": 0,
-        "y": 118,
+        "y": 138,
         "w": 8,
         "h": 8
       },
@@ -7503,7 +8452,7 @@
       "id": 83,
       "gridPos": {
         "x": 8,
-        "y": 118,
+        "y": 138,
         "w": 8,
         "h": 8
       },
@@ -7577,7 +8526,7 @@
       "id": 84,
       "gridPos": {
         "x": 16,
-        "y": 118,
+        "y": 138,
         "w": 8,
         "h": 8
       },
