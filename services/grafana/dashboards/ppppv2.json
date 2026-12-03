@@ -58,7 +58,7 @@
       "gridPos": {
         "x": 0,
         "y": 1,
-        "w": 10,
+        "w": 6,
         "h": 4
       },
       "targets": [
@@ -197,7 +197,7 @@
       },
       "id": 3,
       "gridPos": {
-        "x": 10,
+        "x": 6,
         "y": 1,
         "w": 3,
         "h": 4
@@ -260,7 +260,7 @@
       },
       "id": 4,
       "gridPos": {
-        "x": 13,
+        "x": 9,
         "y": 1,
         "w": 3,
         "h": 4
@@ -323,9 +323,9 @@
       },
       "id": 5,
       "gridPos": {
-        "x": 16,
+        "x": 15,
         "y": 1,
-        "w": 4,
+        "w": 3,
         "h": 4
       },
       "targets": [
@@ -379,16 +379,16 @@
     {
       "type": "stat",
       "title": "Backend CPU",
-      "description": "CPU the backend uses (the brain and every worker), as a share of their limits.",
+      "description": "Backend (brain) pod: CPU used / CPU limit",
       "datasource": {
         "type": "prometheus",
         "uid": "PBFA97CFB590B2093"
       },
       "id": 6,
       "gridPos": {
-        "x": 20,
+        "x": 18,
         "y": 1,
-        "w": 4,
+        "w": 3,
         "h": 4
       },
       "targets": [
@@ -398,7 +398,141 @@
             "uid": "PBFA97CFB590B2093"
           },
           "editorMode": "code",
-          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"ppppv2\",container=~\"ppppv2-backend|worker\"}[5m])) / sum(kube_pod_container_resource_limits{job=\"kube-state-metrics\",namespace=\"ppppv2\",container=~\"ppppv2-backend|worker\",resource=\"cpu\"}) * 100",
+          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"ppppv2\",container=\"ppppv2-backend\"}[5m])) / sum(kube_pod_container_resource_limits{job=\"kube-state-metrics\",namespace=\"ppppv2\",container=\"ppppv2-backend\",resource=\"cpu\"}) * 100",
+          "legendFormat": "",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0ca30c",
+                "value": null
+              },
+              {
+                "color": "#fab219",
+                "value": 70
+              },
+              {
+                "color": "#d03b3b",
+                "value": 90
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Workers",
+      "description": "Console worker pods connected to the backend",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "id": 110,
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 3,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "editorMode": "code",
+          "expr": "(max(pppp_workers{project=\"ppppv2\"})) or on() vector(0)",
+          "legendFormat": "",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3987e5"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Workers CPU",
+      "description": "All worker pods: CPU used / CPU limits",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "id": 111,
+      "gridPos": {
+        "x": 21,
+        "y": 1,
+        "w": 3,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "editorMode": "code",
+          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"ppppv2\",container=\"worker\"}[5m])) / sum(kube_pod_container_resource_limits{job=\"kube-state-metrics\",namespace=\"ppppv2\",container=\"worker\",resource=\"cpu\"}) * 100",
           "legendFormat": "",
           "instant": false,
           "range": true,
