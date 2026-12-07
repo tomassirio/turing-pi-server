@@ -126,6 +126,7 @@ affinity: {}
 namespaces:
   - pppp
   - ppppv2
+  - ppppv3
 
 nfs:
   pv:
@@ -234,6 +235,12 @@ nas:
         accessMode: ReadWriteMany
         path: /volume1/PPPPv2
         namespace: ppppv2
+      # PPPPv3: ROMs, battery saves and save states (its Postgres is on turing-03's SSD, not here).
+      - name: ppppv3-data-pv
+        storage: 8Gi
+        accessMode: ReadWriteMany
+        path: /volume1/PPPPv3
+        namespace: ppppv3
     config:
       - name: nas-config-pv
         storage: 10Gi
@@ -281,6 +288,11 @@ nas:
         accessMode: ReadWriteMany
         persistentVolumeName: ppppv2-data-pv
         namespace: ppppv2
+      - name: ppppv3-data-pvc
+        storage: 8Gi
+        accessMode: ReadWriteMany
+        persistentVolumeName: ppppv3-data-pv
+        namespace: ppppv3
     config:
       - name: nas-config-pvc
         storage: 10Gi

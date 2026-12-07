@@ -1,0 +1,24 @@
+# PPPPv3: CI secrets (repository and GitHub environments); `common` names values in common.yaml.
+# Edit: sops config/github/PPPPv3.yaml, then scripts/sync-github-secrets.sh PPPPv3. Empty values are skipped.
+repo: tomassirio/PPPPv3
+environments:
+    prod:
+        data: {}
+        common:
+            - KUBECONFIG_CONTENT
+            - TWINGATE_SERVICE_KEY
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBOcmZIZy9zMjl6SytkV1R4
+            dzBVclNYU2ZsL3hCaXVCYVFuVy9xRFlkM3dVCkI4L1FMOGtMS1cvUGJyalRqYWhp
+            ZUhOYzIyN2RoSzJxYlJNZnQ0VGZWMVkKLS0tIHhGRnZ5ekNtOE12NGxtc1d1ZTZq
+            RWxYVzlnVVFvZWgycWx0anM2OFdFWEEK02Ip6KSoPqVOcfE4jgEtgfqpj6JvwzVA
+            hBYQB83aWLtkNSF3r5njPCaYqbqp8INAYkO94BigemqE0EA4iEc8BQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1jsd2g7m3vkh629cged87fvvetsuzv8dalkv38ykpqmyqrkpqmymsr62hqr
+    encrypted_regex: ^(data|stringData|token|username|password|email|game_password|crt|key|secret_key|FTP_USER_PASS)$
+    lastmodified: "2026-12-07T12:31:19Z"
+    mac: ENC[AES256_GCM,data:kRenbgIPrUH7gYBJgxVDNqLd+QnivjPbzclSJoZ7kPzQg4N8Ht/QacO1jpCUyE1z0x9JubdMIYenjsVdtJqstcX4Jf8oq5H+HflOJ453M82NpI2aMo5aLTXY4w8l/Bck9H7Jbu8pgFztqlMvraXRRCd/fMof4ndDz96oH4w4L3k=,iv:dxQGNQZhMtQry4Irvznyr5AuTwzTCrTSSqnctG+OsfM=,tag:+wTuCTqNS2+rASMbxqWj8Q==,type:str]
+    version: 3.13.3
