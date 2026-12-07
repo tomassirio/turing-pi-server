@@ -11,6 +11,12 @@ data:
     
     trashGuideUrl: https://github.com/TRaSH-Guides/Guides
     recyclarrConfigUrl: https://github.com/recyclarr/config-templates
+    {{- with .Values.config.customFormatDefinitions }}
+
+    # Local custom formats (referenced by trash_id below)
+    customFormatDefinitions:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
 
     # Sonarr Configuration
     {{- if .Values.config.sonarr.enabled }}
@@ -25,7 +31,8 @@ data:
         include:
           {{- toYaml .Values.config.sonarr.templates | nindent 10 }}
 
-        custom_formats: []
+        custom_formats:
+          {{- toYaml (.Values.config.sonarr.customFormats | default list) | nindent 10 }}
     {{- else }}
     sonarr: {}
     {{- end }}
@@ -43,7 +50,8 @@ data:
         include:
           {{- toYaml .Values.config.radarr.templates | nindent 10 }}
 
-        custom_formats: []
+        custom_formats:
+          {{- toYaml (.Values.config.radarr.customFormats | default list) | nindent 10 }}
     {{- else }}
     radarr: {}
     {{- end }}

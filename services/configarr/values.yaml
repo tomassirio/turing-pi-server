@@ -38,6 +38,21 @@ persistence:
 # Configuration for *arr services
 # API keys are stored in secrets.yaml (encrypted with SOPS)
 config:
+  # Local custom formats, shared by sonarr and radarr
+  customFormatDefinitions:
+    - trash_id: custom-language-original
+      trash_scores:
+        default: 500
+      name: "Language: Original"
+      includeCustomFormatWhenRenaming: false
+      specifications:
+        - name: Original Language
+          implementation: LanguageSpecification
+          negate: false
+          required: false
+          fields:
+            value: -2
+
   # Sonarr configuration
   sonarr:
     enabled: true
@@ -48,6 +63,15 @@ config:
         source: TRASH
       - template: 20e0fc959f1f1704bed501f23bdae76f # [Anime] Remux-1080p
         source: TRASH
+    customFormats:
+      # Prefer the series' original language (see radarr note below)
+      - trash_ids:
+          - custom-language-original
+        assign_scores_to:
+          - name: WEB-1080p
+            score: 500
+          - name: "[Anime] Remux-1080p"
+            score: 500
 
   # Radarr configuration
   radarr:
@@ -57,6 +81,23 @@ config:
     templates:
       - template: d1d67249d3890e49bc12e275d989a7e9 # HD Bluray + WEB
         source: TRASH
+    # Extra custom formats on top of the template
+    customFormats:
+      # Prefer the movie's original language (no dubs). A bonus, not a
+      # penalty: untagged releases parse as English, so penalising
+      # "not original" would block untagged Japanese/Spanish releases.
+      - trash_ids:
+          - custom-language-original
+        assign_scores_to:
+          - name: HD Bluray + WEB
+            score: 500
+      # Language: Not English -- was -10000; neutralised in favour of the
+      # original-language bonus above (non-English films must still grab)
+      - trash_ids:
+          - 0dc8aec3bd1c47cd6c40c46ecd27e846
+        assign_scores_to:
+          - name: HD Bluray + WEB
+            score: 0
 
   # Lidarr configuration
   # TRaSH-Guides has no Lidarr profiles yet, nothing to sync
