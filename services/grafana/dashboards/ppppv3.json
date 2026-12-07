@@ -55,7 +55,7 @@
             "uid": "PBFA97CFB590B2093"
           },
           "editorMode": "code",
-          "expr": "sum by (state) (pppp_consoles{job=\"ppppv3-brain-prod\"})",
+          "expr": "sum by (state) (pppp_consoles{job=\"ppppv3-workers-prod\"})",
           "legendFormat": "{{state}}",
           "refId": "A"
         }
@@ -169,7 +169,7 @@
             "uid": "PBFA97CFB590B2093"
           },
           "editorMode": "code",
-          "expr": "round(sum(increase(pppp_console_crashes_total{job=\"ppppv3-brain-prod\"}[1h]))) or on() vector(0)",
+          "expr": "round(sum(increase(pppp_console_crashes_total{job=\"ppppv3-workers-prod\"}[1h]))) or on() vector(0)",
           "legendFormat": "Crashes",
           "refId": "A",
           "instant": true,
@@ -181,7 +181,7 @@
             "uid": "PBFA97CFB590B2093"
           },
           "editorMode": "code",
-          "expr": "round(sum(increase(pppp_write_failures_total{job=\"ppppv3-brain-prod\"}[1h]))) or on() vector(0)",
+          "expr": "round(sum(increase(pppp_write_failures_total{job=\"ppppv3-workers-prod\"}[1h]))) or on() vector(0)",
           "legendFormat": "Write failures",
           "refId": "B",
           "instant": true,
@@ -247,7 +247,7 @@
             "uid": "PBFA97CFB590B2093"
           },
           "editorMode": "code",
-          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"ppppv3\",pod=\"ppppv3-brain-0\",container!=\"\",container!=\"POD\"}[$__rate_interval])) / sum(pppp_consoles{job=\"ppppv3-brain-prod\",state=\"running\"}) > 0",
+          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"ppppv3\",pod=~\"ppppv3-worker-.*\",container!=\"\",container!=\"POD\"}[$__rate_interval])) / sum(pppp_consoles{job=\"ppppv3-workers-prod\",state=\"running\"}) > 0",
           "legendFormat": "cores / console",
           "refId": "A"
         }
@@ -284,7 +284,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Brain CPU",
+      "title": "CPU by Pod",
       "description": "Brain pod CPU in cores (cadvisor).",
       "datasource": {
         "type": "prometheus",
@@ -304,8 +304,8 @@
             "uid": "PBFA97CFB590B2093"
           },
           "editorMode": "code",
-          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"ppppv3\",pod=\"ppppv3-brain-0\",container!=\"\",container!=\"POD\"}[$__rate_interval]))",
-          "legendFormat": "brain",
+          "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"ppppv3\",pod=~\"ppppv3-(brain|worker)-.*\",container!=\"\",container!=\"POD\"}[$__rate_interval]))",
+          "legendFormat": "{{pod}}",
           "refId": "A"
         }
       ],
@@ -428,7 +428,7 @@
             "uid": "PBFA97CFB590B2093"
           },
           "editorMode": "code",
-          "expr": "sum by (kind) (rate(pppp_stream_bytes_total{job=\"ppppv3-brain-prod\"}[$__rate_interval]))",
+          "expr": "sum by (kind) (rate(pppp_stream_bytes_total{job=\"ppppv3-workers-prod\"}[$__rate_interval]))",
           "legendFormat": "{{kind}}",
           "refId": "A"
         }
