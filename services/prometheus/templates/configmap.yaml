@@ -230,6 +230,20 @@ data:
           - target_label: component
             replacement: 'worker'
 
+      # PPPPv3 - Production brain (Go; /metrics is only reachable inside the cluster).
+      - job_name: 'ppppv3-brain-prod'
+        metrics_path: '/metrics'
+        scrape_interval: 15s
+        scrape_timeout: 10s
+        static_configs:
+          - targets: ['ppppv3-brain.ppppv3.svc.cluster.local:8080']
+            labels:
+              project: 'ppppv3'
+              application: 'ppppv3-brain'
+              environment: 'production'
+              namespace: 'ppppv3'
+              component: 'brain'
+
       # Wanderer - Development
       - job_name: 'wanderer-auth-dev'
         metrics_path: '/actuator/prometheus'
