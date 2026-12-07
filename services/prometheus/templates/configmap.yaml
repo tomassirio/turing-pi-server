@@ -244,6 +244,36 @@ data:
               namespace: 'ppppv3'
               component: 'brain'
 
+      - job_name: 'ppppv3-workers-prod'
+        metrics_path: '/metrics'
+        scrape_interval: 15s
+        scrape_timeout: 10s
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: ['ppppv3']
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            action: keep
+            regex: ppppv3-worker
+          - source_labels: [__meta_kubernetes_pod_container_port_name]
+            action: keep
+            regex: http
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: worker
+          - source_labels: [__meta_kubernetes_pod_node_name]
+            target_label: node
+          - target_label: project
+            replacement: 'ppppv3'
+          - target_label: application
+            replacement: 'ppppv3-worker'
+          - target_label: environment
+            replacement: 'production'
+          - target_label: namespace
+            replacement: 'ppppv3'
+          - target_label: component
+            replacement: 'worker'
+
       # Wanderer - Development
       - job_name: 'wanderer-auth-dev'
         metrics_path: '/actuator/prometheus'
