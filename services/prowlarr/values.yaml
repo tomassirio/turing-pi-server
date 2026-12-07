@@ -108,7 +108,10 @@ ingress:
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/service-upstream: "true"
     nginx.ingress.kubernetes.io/ssl-redirect: "false"
-  tls: []
+  tls:
+    - secretName: localhome-tls
+      hosts:
+        - prowlarr.localhome.com
 
 env:
   PUID: "911"

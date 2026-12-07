@@ -1,0 +1,58 @@
+{{- if .Values.unlockGuard.enabled }}
+# Something on the NAS (not any one app: qBittorrent, Sonarr and Bazarr
+# writes are all affected) strips files to mode 000 right after an NFS
+# client finishes writing them. qBittorrent then fails with "Permission
+# denied" and the torrent stops in error. Root cause still unknown, so this
+# resets any unreadable file back to 664. It runs as the files' owner (1000),
+# because NFS root-squash stops root from chmodding them.
+# ponytail: symptom guard, not a fix -- drop it once the NAS-side cause is found.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "qbittorrent.fullname" . }}-unlock
+  labels:
+    {{- include "qbittorrent.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.unlockGuard.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 600
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+          containers:
+            - name: unlock
+              image: curlimages/curl:8.11.1
+              # A torrent that hit a locked file stays in error after the unlock,
+              # so restart errored torrents too.
+              command:
+                - sh
+                - -c
+                - |
+                  find {{ join " " .Values.unlockGuard.paths }} -type f ! -perm -u+r -user 1000 -print -exec chmod 664 {} + 2>/dev/null
+                  B=http://{{ include "qbittorrent.fullname" . }}:{{ .Values.service.port }}/api/v2
+                  curl -sf -c /tmp/j -d "username=$QBITTORRENT_USER&password=$QBITTORRENT_PASS" $B/auth/login >/dev/null
+                  H=$(curl -sf -b /tmp/j "$B/torrents/info?filter=errored" | grep -o '"hash":"[0-9a-f]*"' | cut -d'"' -f4 | paste -sd'|')
+                  [ -z "$H" ] || { curl -sf -b /tmp/j -d "hashes=$H" $B/torrents/start && echo "restarted $H"; }
+              envFrom:
+                - secretRef:
+                    name: {{ include "qbittorrent.fullname" . }}-exporter
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+              volumeMounts:
+                - name: root
+                  mountPath: /data
+          volumes:
+            - name: root
+              persistentVolumeClaim:
+                claimName: {{ .Values.persistence.root.existingClaim }}
+{{- end }}

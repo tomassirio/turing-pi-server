@@ -77,6 +77,14 @@ service:
 webuiPort: 8080
 torrentPort: 6881
 
+# Resets files the NAS locks to mode 000 (see templates/unlock-cronjob.yaml)
+unlockGuard:
+  enabled: true
+  schedule: "*/5 * * * *"
+  paths:
+    - /data/torrents
+    - /data/media
+
 persistence:
   root:
     enabled: true
@@ -106,7 +114,10 @@ ingress:
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/service-upstream: "true"
     nginx.ingress.kubernetes.io/ssl-redirect: "false"
-  tls: []
+  tls:
+    - secretName: localhome-tls
+      hosts:
+        - qbittorrent.localhome.com
 
 env:
   PUID: "1000"
