@@ -1,0 +1,38 @@
+# PPPPv3's event streams (Redis): the record of the game. Loaded by templates/configmap.yaml.
+# No Alertmanager in the cluster yet: firing alerts show in Prometheus's /alerts and Grafana.
+groups:
+  - name: ppppv3-events
+    rules:
+      # Redis runs noeviction: full, it refuses every write (events, sessions, rate limits).
+      - alert: PPPPv3RedisMemoryHigh
+        expr: pppp_redis_memory_used_bytes{project="ppppv3"} / pppp_redis_memory_max_bytes{project="ppppv3"} > 0.7
+        for: 15m
+        labels: { severity: warning, project: ppppv3 }
+        annotations:
+          summary: "PPPPv3 Redis at {{ $value | humanizePercentage }} of maxmemory"
+          description: "Full, Redis refuses writes (sessions, events). Check the ppppv3-archive CronJob and PPPP_EVENTS_KEEP."
+
+      # The daily archive moves events older than PPPP_EVENTS_KEEP (15 days) out of Redis.
+      - alert: PPPPv3EventsArchiveFailing
+        expr: time() - max(kube_job_status_completion_time{namespace="ppppv3", job_name=~"ppppv3-archive-.*"}) > 30 * 3600
+        for: 1h
+        labels: { severity: warning, project: ppppv3 }
+        annotations:
+          summary: "PPPPv3 events archive has not succeeded for {{ $value | humanizeDuration }}"
+          description: "kubectl --context turing -n ppppv3 get jobs; kubectl -n ppppv3 logs job/<the latest ppppv3-archive job>."
+      # The same seen from Redis: its oldest event is past the keep by more than two days.
+      - alert: PPPPv3EventsNotArchived
+        expr: pppp_events_stream_oldest_age_seconds{project="ppppv3"} > 17 * 86400
+        for: 1h
+        labels: { severity: warning, project: ppppv3 }
+        annotations:
+          summary: "PPPPv3 {{ $labels.topic }} keeps events {{ $value | humanizeDuration }} old in Redis"
+          description: "The archive is not trimming it: a failing ppppv3-archive CronJob, or a reader stuck behind (it holds days back)."
+
+      - alert: PPPPv3EventsReaderLagging
+        expr: max by (reader, topic) (pppp_events_reader_lag_seconds{project="ppppv3"}) > 600
+        for: 10m
+        labels: { severity: warning, project: ppppv3 }
+        annotations:
+          summary: "PPPPv3 reader {{ $labels.reader }} is {{ $value | humanizeDuration }} behind {{ $labels.topic }}"
+          description: "Its projection is stale (turf, score, feed...). kubectl --context turing -n ppppv3 logs sts/ppppv3-brain | grep 'events reader'."
