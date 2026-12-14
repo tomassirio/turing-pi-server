@@ -53,6 +53,9 @@ spec:
             - name: config-volume
               mountPath: /etc/prometheus/prometheus.yml
               subPath: prometheus.yml
+            - name: config-volume
+              mountPath: /etc/prometheus/rules/ppppv3.yml
+              subPath: ppppv3.rules.yml
             {{- with .Values.volumeMounts }}
             {{- toYaml . | nindent 12 }}
             {{- end }}

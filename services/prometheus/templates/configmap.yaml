@@ -10,6 +10,10 @@ data:
       scrape_interval: 15s
       evaluation_interval: 15s
 
+    # Alert rules, one file per project (rules/, mounted by the StatefulSet)
+    rule_files:
+      - /etc/prometheus/rules/ppppv3.yml
+
     # All scrape configurations organized by folders
     scrape_configs:
       # Core - Prometheus self-monitoring
@@ -313,4 +317,5 @@ data:
               environment: 'development'
               namespace: 'wanderer-dev'
               component: 'query'
-
+  ppppv3.rules.yml: |
+    {{- .Files.Get "rules/ppppv3.yml" | nindent 4 }}
