@@ -1,0 +1,19 @@
+# Thin wrapper around the upstream cert-manager chart (charts.jetstack.io).
+# Values are nested under `cert-manager:` because that's the dependency name in Chart.yaml.
+#
+# Only public hostnames (tomassir.io, DNS on Cloudflare) get certs from here -
+# *.localhome.com keeps using the self-signed localhome-tls from config/secrets.
+# The issuer solves DNS-01 through the Cloudflare API, so nothing needs port 80
+# open on the router; only 443 is forwarded to the ingress-nginx VIP.
+cert-manager:
+  crds:
+    enabled: true
+  # DNS-01 self-checks ask public resolvers only. Technitium is authoritative at home for
+  # home.tomassir.io (LAN-only names under a real cert, *.home.tomassir.io); asked through it, the
+  # zone's NS is technitium-dns., which resolves nowhere, and challenges hang on "propagation".
+  extraArgs:
+    - --dns01-recursive-nameservers-only
+    - --dns01-recursive-nameservers=1.1.1.1:53,8.8.8.8:53
+
+# Cloudflare API token (Zone:DNS:Edit on tomassir.io) lives in secrets.yaml under
+# cloudflare.token - edit it with `sops services/cert-manager/secrets.yaml`.
