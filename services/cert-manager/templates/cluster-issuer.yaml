@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cloudflare-api-token
+type: Opaque
+stringData:
+  api-token: {{ required "cloudflare.token is required (services/cert-manager/secrets.yaml)" .Values.cloudflare.token | quote }}
+---
+# Post-install hook, not a plain resource: on a fresh install the ClusterIssuer
+# CRD doesn't exist yet when Helm validates the release, and the webhook has to
+# be up before it'll accept one. Weight 10 runs it after the upstream chart's
+# startupapicheck hook (weight 1), which blocks until the webhook answers.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-weight: "10"
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-account-key
+    solvers:
+      - dns01:
+          cloudflare:
+            apiTokenSecretRef:
+              name: cloudflare-api-token
+              key: api-token
