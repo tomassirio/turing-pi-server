@@ -59,7 +59,7 @@ EOF
 # Generate certificate signing request
 openssl req -new -key "$CERT_DIR/tls.key" -out "$CERT_DIR/tls.csr" -config "$CERT_DIR/csr.conf" 2>/dev/null
 
-# Generate self-signed certificate (valid for 365 days)
+# Generate self-signed certificate (valid for 825 days, the macOS max for user-trusted certs)
 cat > "$CERT_DIR/cert.conf" << EOF
 authorityKeyIdentifier=keyid,issuer
 basicConstraints=CA:FALSE
@@ -72,7 +72,7 @@ DNS.2 = ${DOMAIN}
 EOF
 
 openssl x509 -req -in "$CERT_DIR/tls.csr" -signkey "$CERT_DIR/tls.key" -out "$CERT_DIR/tls.crt" \
-  -days 365 -sha256 -extfile "$CERT_DIR/cert.conf" 2>/dev/null
+  -days 825 -sha256 -extfile "$CERT_DIR/cert.conf" 2>/dev/null
 
 echo -e "${GREEN}✅  Certificate generated successfully!${NC}"
 echo ""
