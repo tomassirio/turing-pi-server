@@ -17,3 +17,4 @@ cloudflared network
 twingate network
 metallb metallb-system
 ingress-nginx ingress-nginx
+cert-manager cert-manager
