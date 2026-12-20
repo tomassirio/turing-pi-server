@@ -54,6 +54,9 @@ env:
   PUID: "911"
   PGID: "911"
   TZ: "Europe/Amsterdam"
+  # .NET caps its GC heap at 75% of the container limit and throws
+  # OutOfMemoryException there (no OOMKill). Let it use 90% (value is hex).
+  DOTNET_GCHeapHardLimitPercent: "0x5A"
 
 # DB lives in services/postgres-arr (turing-03's SSD) instead of SQLite in the
 # emptyDir /config, where every write took ~10s on the SD card. /config still
@@ -157,7 +160,8 @@ resources:
     # OOMKilled mid-sync. Bumped with headroom; revisit if it still OOMs.
     # Activity screen with ~1000 history entries loads the whole history into
     # memory client-side too -- 2Gi wasn't enough headroom, bumped further.
-    memory: 3Gi
+    # 3Gi: missing-episode searches still hit .NET OutOfMemoryException.
+    memory: 4Gi
     ephemeral-storage: 1Gi
 
 # This is to setup the liveness and readiness probes more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/

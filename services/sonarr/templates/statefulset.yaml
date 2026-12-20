@@ -35,6 +35,8 @@ spec:
               value: "{{ .Values.env.PGID }}"
             - name: TZ
               value: "{{ .Values.env.TZ }}"
+            - name: DOTNET_GCHeapHardLimitPercent
+              value: {{ .Values.env.DOTNET_GCHeapHardLimitPercent | quote }}
             {{- with .Values.postgres }}
             {{- if .enabled }}
             - name: SONARR__POSTGRES__HOST
